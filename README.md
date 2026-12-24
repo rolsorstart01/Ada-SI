@@ -256,7 +256,7 @@ Use Docker when deploying to a VPS or when you do not want to install Python and
    ./start-docker.sh
    ```
 
-4. **Open the app** at `http://localhost:8080` (or `http://<your-server-ip>:8080` on a VPS).
+4. **Open the app** at `http://localhost:8080`. The port is bound to `127.0.0.1` and the server only answers the host names in `ADA_ALLOWED_HOSTS` (default `localhost,127.0.0.1`), because the API has no login. For remote use, put it behind your own authenticated reverse proxy or VPN and widen those settings yourself.
 
 **Windows (Docker Desktop)**
 

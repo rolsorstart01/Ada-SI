@@ -45,7 +45,8 @@ services:
     build: ./chat
     container_name: ada-chat
     ports:
-      - "8080:8080"
+      # Bound to this machine only: the app has no login. See README before changing.
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./chat/custom_tools:/app/custom_tools
       - ./chat/staging:/app/staging
@@ -65,6 +66,7 @@ services:
       - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY:-}
       - ADA_LOG_LEVEL=${ADA_LOG_LEVEL:-INFO}
       - ADA_LOG_MAX_BODY=${ADA_LOG_MAX_BODY:-32000}
+      - ADA_ALLOWED_HOSTS=${ADA_ALLOWED_HOSTS:-localhost,127.0.0.1}
     depends_on:
       litellm:
         condition: service_healthy

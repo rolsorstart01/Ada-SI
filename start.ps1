@@ -408,6 +408,7 @@ if (-not (Test-Path $LitellmExe)) {
 }
 Start-AdaProcess -Name 'litellm' -Executable $LitellmExe -ArgumentList @(
     "--config=$ConfigPath",
+    '--host', '127.0.0.1',
     '--port', '4000'
 ) -Environment $sharedEnv | Out-Null
 

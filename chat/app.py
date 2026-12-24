@@ -11,6 +11,7 @@ import httpx
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from elevenlabs_tts import list_voices, stream_speech, synthesize_speech
 from prompts_config import (
@@ -187,6 +188,25 @@ RUN_CANCEL_FLAGS: set[str] = set()
 
 app = FastAPI(title="Ada-SI Chat")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+# The API has no authentication, so only answer requests addressed to this
+# machine. This blocks DNS-rebinding attacks from web pages in the browser.
+# Set ADA_ALLOWED_HOSTS (comma-separated, or "*") to allow other host names.
+ADA_ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ADA_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+] or ["localhost", "127.0.0.1"]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ADA_ALLOWED_HOSTS)
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
 
 
 @app.on_event("startup")
